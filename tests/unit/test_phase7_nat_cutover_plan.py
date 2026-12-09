@@ -250,7 +250,7 @@ def test_state_helpers_work_from_terraform_directory_as_native_cli(tmp_path):
 def test_nat_cutover_apply_is_idle_only_and_exactly_plan_guarded():
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
-    apply_script = (root / "scripts/aws/apply_phase7_nat_cutover.ps1").read_text()
+    apply_script = (root / "scripts/aws/apply_phase7_nat_cutover.ps1").read_text(encoding="utf-8-sig")
     assert "param([switch]$Apply)" in apply_script
     assert "if (-not $Apply)" in apply_script
     assert "$Guard review --plan $planJson" in apply_script
