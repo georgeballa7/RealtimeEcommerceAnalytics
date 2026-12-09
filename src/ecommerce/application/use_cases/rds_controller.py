@@ -167,7 +167,12 @@ class RdsController:
                     self._remove("idle_since") if state.get("idle_since") else None
                     return "rds_start_requested"
                 return "rds_stopped_idle"
-            if db_status in {"starting", "stopping", "backing-up", "modifying"}:
+            # Known temporary AWS states: defer until the next scheduled invocation.
+            # Never start, stop, or launch a worker while RDS is transitioning.
+            if db_status in {
+                "starting", "stopping", "backing-up", "modifying",
+                "configuring-enhanced-monitoring", "resetting-master-credentials",
+            }:
                 return "rds_transitioning"
             if db_status != "available":
                 raise RuntimeError(f"Unexpected RDS status {db_status}; no unsafe transition")
